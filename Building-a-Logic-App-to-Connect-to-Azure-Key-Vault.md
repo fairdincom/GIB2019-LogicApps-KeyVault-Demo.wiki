@@ -77,7 +77,7 @@ Add Response action with:
 
 ![](images/step01-11.png)
 
-Note the endpoint URL after saving the workflow foor future use.
+Note the endpoint URL after saving the workflow for future use.
 
 
 ## ARM Template Deployment for Logic App ##
