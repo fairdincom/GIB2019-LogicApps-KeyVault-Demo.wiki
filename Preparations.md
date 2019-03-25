@@ -2,6 +2,7 @@ Throughout this session, it is assumed that participants use different OS &ndash
 
 * [Azure Subscription (Dev Essentials or existing subscription)](https://visualstudio.com)
 * [.NET Core 2.1 SDK](https://dotnet.microsoft.com/download/dotnet-core/2.1)
+* [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest)
 * [Azure Functions CLI](https://github.com/Azure/azure-functions-core-tools)
 * [Visual Studio Code](https://code.visualstudio.com/)
 * Visual Studio Code Extensions:

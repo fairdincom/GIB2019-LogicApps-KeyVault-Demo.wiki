@@ -1,6 +1,7 @@
 ## Prerequisites ##
 
 * [Azure Subscription (Dev Essentials or existing subscription)](https://visualstudio.com)
+* [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest)
 * [Visual Studio Code](https://code.visualstudio.com/)
 * Visual Studio Code Extensions:
   * [Azure Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.vscode-node-azure-pack)
