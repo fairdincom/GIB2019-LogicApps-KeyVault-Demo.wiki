@@ -2,5 +2,6 @@
 * [Preparations](Preparations)
 * [Building a Logic App to Connect to Azure Key Vault](Building%20a%20Logic%20App%20to%20Connect%20to%20Azure%20Key%20Vault)
 * [Building an Azure Functions App to Connect to Azure Key Vault](Building%20an%20Azure%20Functions%20App%20to%20Connect%20to%20Azure%20Key%20Vault)
+* [Implement Open API on Azure Functions App](Implement%20Open%20API%20on%20Azure%20Functions%20App)
 * [Building a Custom Connector for Azure Functions App](Building%20a%20Custom%20Connector%20for%20Azure%20Functions%20App)
 * [Building a Logic App to Connect to Azure Key Vault via Azure Functions App](Building%20a%20Logic%20App%20to%20Connect%20to%20Azure%20Key%20Vault%20via%20Azure%20Functions%20App)

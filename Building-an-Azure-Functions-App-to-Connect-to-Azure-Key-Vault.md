@@ -38,7 +38,8 @@ NuGet packages for Azure Key Vault have been added.
 
 ### Update Function Codes ###
 
-1. Open the `SecretsHttpTrigger.cs` file, and replace all the namespace declarations at the top of the file with this:
+1. Open the `SecretsHttpTrigger.cs` file
+1. Replace all the namespace declarations at the top of the file with this:
 
     ```csharp
     using System;
