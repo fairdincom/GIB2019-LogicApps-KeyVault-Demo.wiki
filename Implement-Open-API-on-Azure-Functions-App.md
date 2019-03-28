@@ -334,7 +334,6 @@ Use Visual Studio Code, deploy the Azure Function app onto Azure.
 
 ![](images/step03-16.png)
 
-Once deployed, this Swagger UI page should appear.
+Once deployed, this Swagger UI page should appear. Note the URL of `swagger.json` file. Also download the `swagger.json` file just in case.
 
 ![](images/step03-17.png)
-

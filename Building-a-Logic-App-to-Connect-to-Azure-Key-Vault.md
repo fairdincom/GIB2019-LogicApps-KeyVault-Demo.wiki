@@ -54,48 +54,58 @@ Add the Logic App instance to the access policy of the Azure Key Vault instance.
 
 ## Update Logic App to Access to Azure Key Vault ##
 
-Add HTTP trigger with:
+1. Add HTTP trigger with:
 
-* Method: `POST`
+    * Method: `POST`
 
-![](images/step01-09.png)
+    ![](images/step01-09.png)
 
-Add HTTP action with:
+1. Add HTTP action with:
 
-* Method: `GET`
-* URI: `https://[keyvault_name].vault.azure.com/secrets/@{triggerBody()?.name}`
-* Queries:
-  * `api-version`: `2016-10-01`
-* Authentication: `ManagedIdentity`
-* Audience: `https://vault.azure.net`
+    * Method: `GET`
+    * URI: `https://[keyvault_name].vault.azure.com/secrets/@{triggerBody()?.name}`
+    * Queries:
+        * `api-version`: `2016-10-01`
+    * Authentication: `ManagedIdentity`
+    * Audience: `https://vault.azure.net`
 
-![](images/step01-10.png)
+    ![](images/step01-10.png)
 
-Add Response action with:
+1. Add Response action with:
 
-* Status Code: `@outputs('HTTP')['statusCode']`
-* Body: `@body('HTTP')`
+    * Status Code: `@outputs('HTTP')['statusCode']`
+    * Body: `@body('HTTP')`
 
-![](images/step01-11.png)
+    ![](images/step01-11.png)
 
-Note the endpoint URL after saving the workflow for future use.
+1. Note the endpoint URL after saving the workflow for future use.
 
 
 ## ARM Template Deployment for Logic App ##
 
-Run the commands into the bash console in the following order:
+1. Alternatively, run the commands into the bash console in the following order:
 
-```
-git clone https://github.com/fairdincom/GIB2019-LogicApps-KeyVault-Demo.git
-cd GIB2019-LogicApps-KeyVault-Demo
-git checkout step-01-done
-az login
-az account set --subscription [subscription_name]
-az group deployment create \
-    -n logapp \
-    -g gib2019 \
-    --template-file LogApp.json \
-    --parameters @LogApp.parameters.json \
-    --parameters logicAppName=[logicapp_name] \
-    --parameters keyVaultName=[keyvault_name]
-```
+    ```
+    git clone https://github.com/fairdincom/GIB2019-LogicApps-KeyVault-Demo.git
+    cd GIB2019-LogicApps-KeyVault-Demo
+    git checkout step-01-done
+    ```
+
+1. Login to Azure throubh Azure CLI, if not done yet.
+
+    ```
+    az login
+    az account set --subscription [subscription_name]
+    ```
+
+1. Run the command to deploy Logic App.
+
+    ```
+    az group deployment create \
+        -n logapp \
+        -g gib2019 \
+        --template-file LogApp.json \
+        --parameters @LogApp.parameters.json \
+        --parameters logicAppName=[logicapp_name] \
+        --parameters keyVaultName=[keyvault_name]
+    ```

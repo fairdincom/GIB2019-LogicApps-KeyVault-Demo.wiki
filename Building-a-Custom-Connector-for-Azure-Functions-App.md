@@ -1,272 +1,67 @@
 ## Prerequisites ##
 
 * [Azure Subscription (Dev Essentials or existing subscription)](https://visualstudio.com)
-* [.NET Core 2.1 SDK](https://dotnet.microsoft.com/download/dotnet-core/2.1)
 * [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest)
-* [Azure Functions CLI](https://github.com/Azure/azure-functions-core-tools)
 * [Visual Studio Code](https://code.visualstudio.com/)
 * Visual Studio Code Extensions:
-  * [C#](https://marketplace.visualstudio.com/items?itemName=ms-vscode.csharp)
   * [Azure Tools](https://marketplace.visualstudio.com/items?itemName=ms-vscode.vscode-node-azure-pack)
+  * [Azure Logic Apps](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-logicapps)
 
 
-## Update Azure Function App for Open API ##
+## Create Custom Connector via Azure Portal ##
 
-### Checkout Bootstrap Code ###
+1. Create a custom connector instance from Azure Portal. Note the name of custom connector instance for future use.
 
-In order to start from the baseline, run the following command.
+    ![](images/step04-01.png)
 
-```
-git checkout step-03
-cd KeyVault.FunctionApp
-```
+1. The custom connector has been created. Open the custom connector and configure it.
 
-A bootstrap HTTP trigger has been created.
+    ![](images/step04-02.png)
+
+1. Set the API endpoint to `REST` and import mode to `OpenAPI URL` and enter the URL of the `swagger.json` file noted before.
+
+    ![](images/step04-03.png)
+
+1. Alternatively, import the `swagger.json` file downloaded before.
+
+    ![](images/step04-04.png)
+
+1. Update general information, if necessary.
+
+    ![](images/step04-05.png)
+
+1. Leave the `2. Security` and `3. Definition` tabs as default. Click the `Update connector` button on the right-up corner to finalise configuration.
+
+    ![](images/step04-06.png)
+
+1. Custom connector has been created and configured.
 
 
-### Restore NuGet Packages ###
+## Create Custom Connector via ARM Template ##
 
-Run the following command to add NuGet package.
+Alternatively, the custom connector can be created through ARM template.
 
-```
-dotnet add . package Aliencube.AzureFunctions.Extensions.OpenApi -v 1.4.2
-```
+1. Run the following command:
 
-NuGet package has been added.
-
-
-### Create Response Models ###
-
-1. Create HTTP response models on `SecretResponseModel.cs`.
-
-    ```csharp
-    namespace KeyVault.FunctionApp
-    {
-        public class SecretResponseModel
-        {
-            public virtual string Name { get; set; }
-            public virtual string Value { get; set; }
-        }
-    }
+    ```
+    git checkout step-04-done
     ```
 
-1. Create HTTP response models on `SecretCollectionResponseModel.cs`.
+1. Login to Azure through Azure CLI, if not done yet.
 
-    ```csharp
-    using System.Collections.Generic;
-
-    namespace KeyVault.FunctionApp
-    {
-        public class SecretCollectionResponseModel
-        {
-            public SecretCollectionResponseModel()
-            {
-                this.Items = new List<SecretResponseModel>();
-            }
-
-            public virtual List<SecretResponseModel> Items { get; set; }
-        }
-    }
+    ```
+    az login
+    az account set --subscription [subscription_name]
     ```
 
+1. Run the command to deploy custom connector.
 
-### Update Function Codes ###
-
-1. Open the `SecretsHttpTrigger.cs` file.
-1. Replace all the namespace declarations at the top of the file with this:
-
-    ```csharp
-    using System;
-    using System.Collections.Generic;
-    using System.IO;
-    using System.Linq;
-    using System.Net;
-    using System.Threading.Tasks;
-
-    using Aliencube.AzureFunctions.Extensions.OpenApi.Attributes;
-    using Aliencube.AzureFunctions.Extensions.OpenApi.Enums;
-
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Azure.KeyVault;
-    using Microsoft.Azure.KeyVault.Models;
-    using Microsoft.Azure.Services.AppAuthentication;
-    using Microsoft.Azure.WebJobs;
-    using Microsoft.Azure.WebJobs.Extensions.Http;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.OpenApi.Models;
-
-    using Newtonsoft.Json;
     ```
-
-1. Replace the `GetSecrets` function with this.
-
-    ```csharp
-    [FunctionName(nameof(GetSecrets))]
-    [OpenApiOperation("list", "secret", Summary = "Gets the list of secrets", Description = "This gets the list of secrets.", Visibility = OpenApiVisibilityType.Important)]
-    [OpenApiResponseBody(HttpStatusCode.OK, "application/json", typeof(SecretCollectionResponseModel), Summary = "Secret collection response.")]
-    public static async Task<IActionResult> GetSecrets(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "secrets")] HttpRequest req,
-        ILogger log)
-    {
-        IActionResult result;
-        try
-        {
-            var response = await kv.GetSecretsAsync(keyVaultBaseUrl)
-                                   .ConfigureAwait(false);
-            var models = response.OfType<SecretItem>()
-                                 .Select(p => new SecretResponseModel() { Name = p.Identifier.Name })
-                                 .ToList();
-
-            result = new OkObjectResult(new SecretCollectionResponseModel() { Items = models });
-        }
-        catch (KeyVaultErrorException ex)
-        {
-            var statusCode = (int)ex.Response.StatusCode;
-            var value = new { StatusCode = statusCode, Message = ex.Body?.Error?.Message };
-
-            result = new ObjectResult(value) { StatusCode = statusCode };
-        }
-        catch (Exception ex)
-        {
-            var statusCode = (int)HttpStatusCode.InternalServerError;
-            var value = new { StatusCode = statusCode, Message = ex.Message };
-
-            result = new ObjectResult(value) { StatusCode = statusCode };
-        }
-
-        return result;
-    }
-    ```
-
-1. Replace the `GetSecret` function with this.
-
-    ```csharp
-    [FunctionName(nameof(GetSecret))]
-    [OpenApiOperation("view", "secret", Summary = "Gets the secret", Description = "This gets the secret.", Visibility = OpenApiVisibilityType.Important)]
-    [OpenApiParameter("name", In = ParameterLocation.Path, Required = true, Type = typeof(string), Description = "The secret name.")]
-    [OpenApiResponseBody(HttpStatusCode.OK, "application/json", typeof(SecretResponseModel), Summary = "Secret response.")]
-    public static async Task<IActionResult> GetSecret(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "secrets/{name}")] HttpRequest req,
-        string name,
-        ILogger log)
-    {
-        IActionResult result;
-        try
-        {
-            var response = await kv.GetSecretAsync(keyVaultBaseUrl, name)
-                                   .ConfigureAwait(false);
-            var model = new SecretResponseModel() { Name = response.SecretIdentifier.Name, Value = response.Value };
-
-            result = new OkObjectResult(model);
-        }
-        catch (KeyVaultErrorException ex)
-        {
-            var statusCode = (int)ex.Response.StatusCode;
-            var value = new { StatusCode = statusCode, Message = ex.Body?.Error?.Message };
-
-            result = new ObjectResult(value) { StatusCode = statusCode };
-        }
-        catch (Exception ex)
-        {
-            var statusCode = (int)HttpStatusCode.InternalServerError;
-            var value = new { StatusCode = statusCode, Message = ex.Message };
-
-            result = new ObjectResult(value) { StatusCode = statusCode };
-        }
-
-        return result;
-    }
-    ```
-
-
-### Create Swagger UI Function Code ###
-
-1. Open the `OpenApiHttpTrigger.cs` file.
-1. Replace all the namespace declarations at the top of the file with this:
-
-    ```csharp
-    using System;
-    using System.IO;
-    using System.Net;
-    using System.Reflection;
-    using System.Threading.Tasks;
-
-    using Aliencube.AzureFunctions.Extensions.OpenApi;
-    using Aliencube.AzureFunctions.Extensions.OpenApi.Abstractions;
-    using Aliencube.AzureFunctions.Extensions.OpenApi.Attributes;
-    using Aliencube.AzureFunctions.Extensions.OpenApi.Extensions;
-
-    using Microsoft.AspNetCore.Http;
-    using Microsoft.AspNetCore.Mvc;
-    using Microsoft.Azure.WebJobs;
-    using Microsoft.Azure.WebJobs.Extensions.Http;
-    using Microsoft.Extensions.Logging;
-    using Microsoft.OpenApi;
-
-    using Newtonsoft.Json;
-    ```
-
-1. Within the namespace block &ndash; `namespace KeyVault.FunctionApp`, add the following class block.
-
-    ```csharp
-    public static class OpenApiHttpTrigger
-    {
-    }
-    ```
-
-1. Within the class block, add the following fields.
-
-    ```csharp
-    private static AppSettings settings = new AppSettings();
-    private static IDocument doc = new Document(new DocumentHelper());
-    private static ISwaggerUI swaggerUI = new SwaggerUI();
-    ```
-
-1. Add two Function endpoints.
-
-    ```csharp
-    [FunctionName(nameof(RenderSwaggerDocument))]
-    [OpenApiIgnore]
-    public static async Task<IActionResult> RenderSwaggerDocument(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "swagger.json")] HttpRequest req,
-        ILogger log)
-    {
-        var assembly = Assembly.GetExecutingAssembly();
-        var result = await doc.InitialiseDocument()
-                              .AddMetadata(settings.OpenApiInfo)
-                              .AddServer(req, settings.HttpSettings.RoutePrefix)
-                              .Build(assembly)
-                              .RenderAsync(OpenApiSpecVersion.OpenApi2_0, OpenApiFormat.Json)
-                              .ConfigureAwait(false);
-        var content = new ContentResult()
-                          {
-                              Content = result,
-                              ContentType = "application/json",
-                              StatusCode = (int)HttpStatusCode.OK
-                           };
-
-        return content;
-    }
-
-    [FunctionName(nameof(RenderSwaggerUI))]
-    [OpenApiIgnore]
-    public static async Task<IActionResult> RenderSwaggerUI(
-        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "swagger/ui")] HttpRequest req,
-        ILogger log)
-    {
-        var result = await swaggerUI.AddMetadata(settings.OpenApiInfo)
-                                    .AddServer(req, settings.HttpSettings.RoutePrefix)
-                                    .BuildAsync()
-                                    .RenderAsync("swagger.json", settings.SwaggerAuthKey)
-                                    .ConfigureAwait(false);
-        var content = new ContentResult()
-                          {
-                              Content = result,
-                              ContentType = "text/html",
-                              StatusCode = (int)HttpStatusCode.OK
-                          };
-
-        return content;
-    }
+    az group deployment create \
+        -n logapp \
+        -g gib2019 \
+        --template-file Connector.json \
+        --parameters @Connector.parameters.json \
+        --parameters customApiName=[custom_connector_name] \
+        --parameters customApiFunctionAppName=[function_app_name]
     ```
