@@ -63,7 +63,7 @@ Add the Logic App instance to the access policy of the Azure Key Vault instance.
 1. Add HTTP action with:
 
     * Method: `GET`
-    * URI: `https://[keyvault_name].vault.azure.com/secrets/@{triggerBody()?.name}`
+    * URI: `https://[keyvault_name].vault.azure.net/secrets/@{triggerBody()?.name}`
     * Queries:
         * `api-version`: `2016-10-01`
     * Authentication: `ManagedIdentity`
