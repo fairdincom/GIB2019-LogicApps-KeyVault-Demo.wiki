@@ -87,7 +87,7 @@ Open `local.settings.json` and update it like:
 1. Within the class block, add the following fields.
 
     ```csharp
-    private static string keyVaultBaseUrl = GeaultBaseUrl();
+    private static string keyVaultBaseUrl = GetKeyVaultBaseUrl();
     private static IKeyVaultClient kv = GetKeyVaultClient();
     ```
 
