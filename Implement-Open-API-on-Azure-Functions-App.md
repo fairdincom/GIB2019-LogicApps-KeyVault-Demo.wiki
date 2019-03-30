@@ -107,6 +107,24 @@ NuGet package has been added.
     }
     ```
 
+### Create App Settings ###
+
+Create `AppSettings.cs`
+
+```csharp
+using Aliencube.AzureFunctions.Extensions.OpenApi.Configurations;
+
+namespace KeyVault.FunctionApp
+{
+    public class AppSettings : OpenApiAppSettingsBase
+    {
+        public AppSettings() : base()
+        {
+        }
+    }
+}
+```
+
 
 ### Update Function Codes ###
 
