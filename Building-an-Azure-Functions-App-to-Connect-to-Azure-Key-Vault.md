@@ -36,6 +36,23 @@ dotnet add . package Microsoft.Azure.Services.AppAuthentication -v 1.0.3
 NuGet packages for Azure Key Vault have been added.
 
 
+### Update `local.settings.json` ###
+
+Open `local.settings.json` and update it like:
+
+```json
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet",
+
+    "KeyVaultName": "gib2019kv"
+  }
+}
+```
+
+
 ### Update Function Codes ###
 
 1. Open the `SecretsHttpTrigger.cs` file
