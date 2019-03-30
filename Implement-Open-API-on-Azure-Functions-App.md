@@ -359,6 +359,8 @@ namespace KeyVault.FunctionApp
 
 ## Deploy Azure Function App to Azure ##
 
+### Use Visual Studio Code ###
+
 Use Visual Studio Code, deploy the Azure Function app onto Azure.
 
 ![](images/step03-07.png)
@@ -380,6 +382,24 @@ Use Visual Studio Code, deploy the Azure Function app onto Azure.
 ![](images/step03-15.png)
 
 ![](images/step03-16.png)
+
+
+### Use Azure CLI ###
+
+Alternatively, Azure CLI can be used for app deployment.
+
+```
+dotnet build . -c Release
+dotnet publish . -c Release
+cd bin/Release/netcoreapp2.1/publish
+
+zip -r publish.zip .
+
+az functionapp deployment source config-zip \
+    -n gib2019-fncapp-1 \
+    -g gib2019 \
+    --src publish.zip
+```
 
 Once deployed, this Swagger UI page should appear. Note the URL of `swagger.json` file. Also download the `swagger.json` file just in case.
 
